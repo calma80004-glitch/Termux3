@@ -1,7 +1,5 @@
 FROM kalilinux/kali-rolling
 
-ENV DEBIAN_FRONTEND=noninteractive
-
 RUN apt update && apt install -y \
     xfce4 \
     xfce4-goodies \
@@ -16,7 +14,13 @@ RUN apt update && apt install -y \
     wget \
     nano \
     net-tools \
-    kali-linux-light \
+    kali-desktop-xfce \
     && apt clean
 
-RUN mkdir -p /root/.vnc && x11vnc -storepasswd "1234" /root/.vnc/pass
+COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY start.sh /start.sh
+RUN chmod +x /start.sh
+
+EXPOSE 8080
+
+CMD ["/usr/bin/supervisord"]
